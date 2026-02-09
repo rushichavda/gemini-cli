@@ -157,6 +157,25 @@ gemini -s -p "run shell command: env | grep SANDBOX"
 gemini -s -p "run shell command: mount | grep workspace"
 ```
 
+## Discovered tools
+
+When using custom discovered tools (configured via `tools.discoveryCommand`),
+the Gemini CLI automatically enforces sandboxing if a container-based sandbox
+(`docker` or `podman`) is configured.
+
+- If the Gemini CLI session is already running inside a sandbox, the tool
+  executes within that same sandbox.
+- If the Gemini CLI session is running on the host (not sandboxed), the tool
+  execution is **automatically wrapped** in a transient sandbox container to
+  ensure isolation.
+  - The project root is mounted to the container.
+  - The working directory is set to the project root.
+  - Input/output is piped securely.
+
+**Note:** This automatic wrapping is not supported for `sandbox-exec` (macOS
+Seatbelt) due to profile management complexities. In that case, a warning is
+logged and the tool runs unsandboxed.
+
 ## Security notes
 
 - Sandboxing reduces but doesn't eliminate all risks.

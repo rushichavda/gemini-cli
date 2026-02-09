@@ -52,7 +52,43 @@ class DiscoveredToolInvocation extends BaseToolInvocation<
     _updateOutput?: (output: string) => void,
   ): Promise<ToolResult> {
     const callCommand = this.config.getToolCallCommand()!;
-    const child = spawn(callCommand, [this.originalToolName]);
+    let cmd = callCommand;
+    let args = [this.originalToolName];
+
+    const sandboxConfig = this.config.getSandbox();
+    // If sandbox is configured but we are not currently running inside it (checked via env var),
+    // we should attempt to run the tool inside the sandbox container.
+    if (sandboxConfig && !process.env['SANDBOX']) {
+      if (
+        sandboxConfig.command === 'docker' ||
+        sandboxConfig.command === 'podman'
+      ) {
+        const projectRoot = this.config.getTargetDir();
+        cmd = sandboxConfig.command;
+        args = [
+          'run',
+          '-i', // interactive, keep stdin open
+          '--rm', // remove container after exit
+          '-v',
+          `${projectRoot}:${projectRoot}`,
+          '-w',
+          projectRoot,
+          sandboxConfig.image,
+          callCommand,
+          this.originalToolName,
+        ];
+      } else if (sandboxConfig.command === 'sandbox-exec') {
+        // sandbox-exec requires a profile string which is managed by the CLI package.
+        // We cannot easily replicate that here without duplicating logic or adding a dependency.
+        // For now, we log a warning and proceed with unsandboxed execution, or we could fail.
+        // Given the security requirement, failing or warning is appropriate.
+        debugLogger.warn(
+          'DiscoveredTool: sandbox-exec is configured but not supported for individual tool sandboxing. Execution will proceed without sandbox.',
+        );
+      }
+    }
+
+    const child = spawn(cmd, args);
     child.stdin.write(JSON.stringify(this.params));
     child.stdin.end();
 
