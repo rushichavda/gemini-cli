@@ -699,8 +699,15 @@ their corresponding top-level category object in your `settings.json` file.
   - **Default:** `undefined`
   - **Requires restart:** Yes
 
+- **`tools.enableToolDiscovery`** (boolean):
+  - **Description:** Enables the tool discovery feature using
+    `tools.discoveryCommand`.
+  - **Default:** `false`
+  - **Requires restart:** Yes
+
 - **`tools.discoveryCommand`** (string):
-  - **Description:** Command to run for tool discovery.
+  - **Description:** Command to run for tool discovery. Requires
+    `tools.enableToolDiscovery` to be set to `true`.
   - **Default:** `undefined`
   - **Requires restart:** Yes
 

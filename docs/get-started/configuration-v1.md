@@ -236,11 +236,18 @@ a few things you can try in order of recommendation:
   - **Default:** `false`
   - **Example:** `"sandbox": "docker"`
 
+- **`enableToolDiscovery`** (boolean):
+  - **Description:** Enables the tool discovery feature using
+    `toolDiscoveryCommand`.
+  - **Default:** `false` (Disabled by default for security)
+  - **Example:** `"enableToolDiscovery": true`
+
 - **`toolDiscoveryCommand`** (string):
   - **Description:** Defines a custom shell command for discovering tools from
     your project. The shell command must return on `stdout` a JSON array of
     [function declarations](https://ai.google.dev/gemini-api/docs/function-calling#function-declarations).
-    Tool wrappers are optional.
+    Tool wrappers are optional. Requires `enableToolDiscovery` to be set to
+    `true`.
   - **Default:** Empty
   - **Example:** `"toolDiscoveryCommand": "bin/get_tools"`
 
